@@ -1,0 +1,66 @@
+name: ULTRON unified build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Extract complete source snapshot
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force source | Out-Null
+          tar -xJf ultron-ai-source.tar.xz -C source
+      - name: Install and test offline core
+        working-directory: source
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+          python -m pytest -q
+          python -m compileall -q ultron_core
+      - name: Package Windows desktop application
+        working-directory: source
+        run: |
+          python -m pip install pyinstaller
+          pyinstaller --noconfirm --clean --windowed --name ULTRON --collect-submodules ultron_core ultron_core/main.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ultron-windows
+          path: source/dist/ULTRON/
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Extract complete source snapshot
+        run: |
+          mkdir source
+          tar -xJf ultron-ai-source.tar.xz -C source
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+      - name: Install Android SDK 36
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Build Android debug APK
+        working-directory: source/android
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ultron-android-debug
+          path: source/android/app/build/outputs/apk/debug/*.apk

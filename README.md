@@ -2,28 +2,29 @@
 
 **Offline-first, voice-first AI agent for Windows and Android.**
 
-ULTRON is designed as a public, privacy-first assistant. Its core workflows run locally and do not require an account, API key, subscription, telemetry, or cloud service.
+ULTRON is intended for public use: local-first, private by default, and usable without an account, API key, subscription, telemetry, or cloud dependency for its offline core.
 
-## Offline-first design
+## Offline capabilities
 
-When disconnected, ULTRON can:
-- Search documents and folders indexed on the device.
-- Search and open previously saved HTML pages and offline web archives.
-- Open local files and installed applications through platform APIs.
-- Store and recall private notes locally.
-- Use locally installed speech and language models.
+- Index and search local documents (TXT, Markdown, HTML, CSV, JSON, XML and logs).
+- Search saved webpages and offline HTML archives.
+- Open indexed local files and supported installed applications.
+- Save and recall private local notes.
+- Use locally installed speech-recognition, text-to-speech, and language models.
+- Run Windows desktop workflows locally and use the Android companion for supported phone actions.
 
-A disconnected device cannot fetch brand-new live websites or current internet search results. Online browsing and hosted AI are separate optional capabilities and are not required by the offline core.
+**Offline web clarification:** while disconnected, ULTRON can search and open websites/pages saved and indexed before going offline. New live websites and current internet search results require connectivity; this is handled by a separate optional online layer.
 
-## Source package
+## Get the source
 
-The initial source snapshot is provided in [ultron-ai-source.zip](./ultron-ai-source.zip). It contains the Windows agent, Android companion, shared command schema, tests, docs, and build workflow.
+The complete source tree is in [ultron-ai-source.tar.xz](./ultron-ai-source.tar.xz). It includes Windows, Android, shared protocol, tests, documentation, and the CI build workflow.
 
-To extract on Windows:
+Extract with 7-Zip, or use Windows tar:
 
 ```powershell
-Expand-Archive .\ultron-ai-source.zip -DestinationPath .
-cd .\ultron-ai
+mkdir ultron-source
+tar -xJf .\ultron-ai-source.tar.xz -C .\ultron-source
+cd .\ultron-source
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 py -m pip install -e ".[dev]"
@@ -31,16 +32,20 @@ py -m pytest -q
 py -m ultron_core.main
 ```
 
-See the archive's README for offline voice and local-model setup.
+See the extracted README for offline voice and local model setup. Android project files are in `android/`.
 
-## Safety and privacy
+## Build
 
-- No arbitrary shell-execution tool is exposed to the assistant.
-- The default model endpoint is loopback-only.
-- Sensitive actions require explicit review and confirmation.
+The repository's GitHub Actions workflow runs Python tests, packages the Windows desktop build, and compiles an Android debug APK. Download generated artifacts from the Actions run after it completes.
+
+## Privacy and safety
+
+- No telemetry, account system, or hosted backend is included in the offline core.
+- The optional local model endpoint is restricted to loopback.
+- No arbitrary shell-execution tool is exposed to model output.
+- Sensitive actions require explicit user review and confirmation.
 - ULTRON does not bypass operating-system locks or authentication.
-- No telemetry or remote backend is included.
 
 ## License
 
-MIT. See the LICENSE file inside the source archive. Third-party models and optional dependencies retain their own licenses.
+MIT. Third-party models and optional dependencies retain their own licenses; review those terms before redistribution.
