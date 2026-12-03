@@ -1,51 +1,59 @@
 # ULTRON
 
-**Offline-first, voice-first AI agent for Windows and Android.**
+**Offline-first assistant foundation for Windows and Android.**
 
-ULTRON is intended for public use: local-first, private by default, and usable without an account, API key, subscription, telemetry, or cloud dependency for its offline core.
+This repository contains the source code directly. It does not depend on a prebuilt source archive.
 
-## Offline capabilities
+## Current working foundation
 
-- Index and search local documents (TXT, Markdown, HTML, CSV, JSON, XML and logs).
-- Search saved webpages and offline HTML archives.
-- Open indexed local files and supported installed applications.
-- Save and recall private local notes.
-- Use locally installed speech-recognition, text-to-speech, and language models.
-- Run Windows desktop workflows locally and use the Android companion for supported phone actions.
+### Windows desktop
+- Native Tkinter desktop interface.
+- Local notes saved on the device.
+- Read-only search across TXT, Markdown, HTML, CSV, JSON, XML and LOG files.
+- Command-line mode with `python -m ultron_core.main --cli`.
+- No account, API key, telemetry, or cloud service required.
 
-**Offline web clarification:** while disconnected, ULTRON can search and open websites/pages saved and indexed before going offline. New live websites and current internet search results require connectivity; this is handled by a separate optional online layer.
+### Android
+- Native Android companion shell.
+- Offline status screen.
+- No network, microphone, accessibility, SMS, contacts, or other sensitive permissions requested by this starter.
 
-## Get the source
+## Offline boundary
 
-The complete source tree is in [ultron-ai-source.tar.xz](./ultron-ai-source.tar.xz). It includes Windows, Android, shared protocol, tests, documentation, and the CI build workflow.
+ULTRON can search local files and previously saved content while offline. It cannot retrieve new live websites or current internet results without a connection. Optional online AI and live search are future integrations.
 
-Extract with 7-Zip, or use Windows tar:
+## Build on Windows
 
 ```powershell
-mkdir ultron-source
-tar -xJf .\ultron-ai-source.tar.xz -C .\ultron-source
-cd .\ultron-source
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
-py -m pip install -e ".[dev]"
-py -m pytest -q
-py -m ultron_core.main
+python -m pip install -e ".[dev]"
+python -m pytest -q
+python -m ultron_core.main
 ```
 
-See the extracted README for offline voice and local model setup. Android project files are in `android/`.
+## Build Android
 
-## Build
+Install JDK 17 and Android SDK Platform 35, then:
 
-The repository's GitHub Actions workflow runs Python tests, packages the Windows desktop build, and compiles an Android debug APK. Download generated artifacts from the Actions run after it completes.
+```powershell
+cd android
+gradle assembleDebug
+```
 
-## Privacy and safety
+The GitHub Actions workflow builds the Windows desktop package and Android debug APK and uploads both as artifacts.
 
-- No telemetry, account system, or hosted backend is included in the offline core.
-- The optional local model endpoint is restricted to loopback.
-- No arbitrary shell-execution tool is exposed to model output.
-- Sensitive actions require explicit user review and confirmation.
-- ULTRON does not bypass operating-system locks or authentication.
+## Safety and privacy
+
+- The core does not execute arbitrary shell commands from user or model text.
+- Local document search is read-only and bounded by file type and size.
+- The Android starter requests no sensitive permissions.
+- Any future device-control feature must use explicit OS permissions and user confirmation for consequential actions.
+
+## Project status
+
+This is a working foundation, not the finished ULTRON vision. Voice recognition, speech output, local language-model integration, authenticated Windows–Android pairing, and approved device-control tools remain planned work.
 
 ## License
 
-MIT. Third-party models and optional dependencies retain their own licenses; review those terms before redistribution.
+MIT. Review third-party licenses before redistributing dependencies or models.
